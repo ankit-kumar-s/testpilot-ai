@@ -108,6 +108,7 @@ class VectorStore:
         ]
 
 
+  
     # Combines semantic and keyword rankings using Reciprocal Rank Fusion.
     def hybrid_search(
         self,
@@ -115,6 +116,7 @@ class VectorStore:
         query: str,
         query_embedding: list[float],
         top_k: int = 5,
+        document_id: str | None = None,
     ) -> list[Document]:
 
         embedding_literal = (
@@ -129,6 +131,10 @@ class VectorStore:
                         ORDER BY embedding <=> CAST(:embedding AS vector)
                     ) AS rank
                 FROM document_chunks
+                WHERE (
+                    CAST(:document_id AS uuid) IS NULL
+                    OR document_id = CAST(:document_id AS uuid)
+                )
                 ORDER BY embedding <=> CAST(:embedding AS vector)
                 LIMIT :candidate_k
             ),
@@ -142,7 +148,11 @@ class VectorStore:
                         ) DESC
                     ) AS rank
                 FROM document_chunks
-                WHERE to_tsvector('english', content)
+                WHERE (
+                    CAST(:document_id AS uuid) IS NULL
+                    OR document_id = CAST(:document_id AS uuid)
+                )
+                AND to_tsvector('english', content)
                     @@ websearch_to_tsquery('english', :query)
                 ORDER BY ts_rank_cd(
                     to_tsvector('english', content),
@@ -179,6 +189,7 @@ class VectorStore:
             {
                 "embedding": embedding_literal,
                 "query": query,
+                "document_id": document_id,
                 "candidate_k": max(top_k * 4, 20),
                 "top_k": top_k,
             },
@@ -197,6 +208,7 @@ class VectorStore:
             )
             for row in results
         ]
+
 
 
 def check_vector_extension(db: Session) -> bool:

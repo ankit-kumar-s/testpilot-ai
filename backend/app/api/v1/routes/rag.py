@@ -3,6 +3,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import text
 
 from app.database.connection import get_db
 from app.schemas.rag_schemas import (
@@ -27,6 +28,7 @@ def ask_question(
             db=db,
             question=request.question,
             top_k=request.top_k,
+            document_id=request.document_id,
         )
 
     except Exception:

@@ -2,9 +2,12 @@
 from pydantic import BaseModel, Field
 
 
+
 class RAGQuestionRequest(BaseModel):
     question: str = Field(min_length=3, max_length=5000)
     top_k: int = Field(default=5, ge=1, le=10)
+    document_id: str | None = None
+
 
 
 class RAGCitation(BaseModel):

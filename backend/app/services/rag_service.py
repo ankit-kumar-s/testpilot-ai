@@ -64,12 +64,14 @@ class RAGService:
             "status": "success",
         }
 
-    # Retrieves relevant context using hybrid search.
+    
+    # Retrieves relevant context using document-scoped hybrid search.
     def retrieve_context(
         self,
         db: Session,
         question: str,
         top_k: int = 5,
+        document_id: str | None = None,
     ):
         query_embedding = self.embedding_service.embed_query(question)
 
@@ -78,27 +80,32 @@ class RAGService:
             query=question,
             query_embedding=query_embedding,
             top_k=top_k,
+            document_id=document_id,
         )
 
-    # Generates an answer grounded in retrieved requirement documents.
+
+    
+    # Generates an answer grounded in the selected requirement documents.
     def answer_question(
         self,
         db: Session,
         question: str,
         top_k: int = 5,
+        document_id: str | None = None,
     ) -> dict:
 
         retrieved_docs = self.retrieve_context(
             db=db,
             question=question,
             top_k=top_k,
+            document_id=document_id,
         )
 
         if not retrieved_docs:
             return {
                 "answer": (
                     "I couldn't find relevant information "
-                    "in the uploaded documents."
+                    "in the selected documents."
                 ),
                 "citations": [],
             }
@@ -118,6 +125,7 @@ class RAGService:
 Answer questions using only the supplied document context.
 Do not invent requirements or assume missing information.
 If the context does not contain the answer, clearly say so.
+Do not combine requirements from different documents.
 Include source filenames when explaining your answer."""
             ),
             (

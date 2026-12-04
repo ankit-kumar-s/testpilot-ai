@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -80,3 +81,39 @@ def upload_document(
 
     finally:
         file.file.close()
+
+
+@router.get("/list")
+def list_documents(
+    db: Session = Depends(get_db),
+):
+    try:
+        result = db.execute(
+            text("""
+                SELECT
+                    document_id,
+                    source,
+                    COUNT(*) AS total_chunks
+                FROM document_chunks
+                GROUP BY document_id, source
+                ORDER BY source
+            """)
+        ).mappings().all()
+
+        return {
+            "documents": [
+                {
+                    "document_id": str(row["document_id"]),
+                    "filename": row["source"],
+                    "total_chunks": row["total_chunks"],
+                }
+                for row in result
+            ]
+        }
+
+    except Exception:
+        logger.exception("Document listing failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve uploaded documents.",
+        )
