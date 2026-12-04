@@ -3,6 +3,12 @@ from fastapi import APIRouter, HTTPException
 from app.schemas.ai_schemas import ChatRequest, ChatResponse
 from app.services.llm_service import LLMService
 import logging
+from app.schemas.ai_schemas import (
+    ChatRequest,
+    ChatResponse,
+    TestCaseGenerationRequest,
+    TestCaseGenerationResponse,
+)
 
 
 # APIRouter helps us organize API endpoints into separate modules.
@@ -45,4 +51,23 @@ async def chat_with_ai(request: ChatRequest):
         raise HTTPException(
             status_code=502,
             detail="Unable to generate AI response. Please try again.",
+        )
+
+
+@router.post(
+    "/test-cases",
+    response_model=TestCaseGenerationResponse,
+)
+async def generate_test_cases(request: TestCaseGenerationRequest):
+    """
+    Accepts application requirements and generates structured test cases.
+    """
+    try:
+        return await llm_service.generate_test_cases(request.prompt)
+
+    except Exception:
+        logger.exception("Test-case generation failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to generate test cases. Please try again.",
         )

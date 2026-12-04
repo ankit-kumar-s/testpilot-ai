@@ -40,3 +40,20 @@ class TestCaseGenerationResponse(BaseModel):
     """Defines the structured response for test case generation."""
 
     test_cases: list[GeneratedTestCase]
+
+class TestCaseGenerationResponse(BaseModel):
+    """Defines the structured response for test case generation."""
+
+    test_cases: list[GeneratedTestCase]
+
+    # Prevents pytest from treating this Pydantic schema as a test class.
+    __test__ = False
+
+# Validates the user's test-case generation request.
+class TestCaseGenerationRequest(BaseModel):
+    prompt: str = Field(
+        ...,
+        min_length=10,
+        max_length=10000,
+        description="Application requirements for test-case generation",
+    )

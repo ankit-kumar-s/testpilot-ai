@@ -46,45 +46,6 @@ class LLMService:
 
     
 
-# Verifies that LangChain returns the expected Pydantic structured output.
-def test_generate_test_cases_returns_structured_response():
-    expected_response = TestCaseGenerationResponse(
-        test_cases=[
-            {
-                "title": "Verify valid login",
-                "test_type": "Positive",
-                "preconditions": ["User has a valid account"],
-                "steps": ["Open login page", "Enter valid credentials"],
-                "expected_result": "User logs in successfully",
-            }
-        ]
-    )
 
-    service = LLMService.__new__(LLMService)
-    service.llm = Mock()
-
-    structured_llm = Mock()
-    structured_llm.ainvoke = AsyncMock(return_value=expected_response)
-
-    service.llm.with_structured_output.return_value = structured_llm
-
-    result = asyncio.run(
-        service.generate_test_cases("Generate login test cases")
-    )
-
-    assert isinstance(result, TestCaseGenerationResponse)
-    assert result == expected_response
-
-    service.llm.with_structured_output.assert_called_once_with(
-        TestCaseGenerationResponse
-    )
-
-
-    assert isinstance(result, TestCaseGenerationResponse)
-    assert result == expected_response
-
-    service.llm.with_structured_output.assert_called_once_with(
-        TestCaseGenerationResponse
-    )
 
 
