@@ -1,7 +1,7 @@
 
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
     container_name: testpilot-postgres
     restart: unless-stopped
     environment:
@@ -18,15 +18,5 @@ services:
       timeout: 5s
       retries: 5
 
-  chromadb:
-    image: chromadb/chroma:latest
-    container_name: testpilot-chroma
-    restart: unless-stopped
-    ports:
-      - "8001:8000"
-    volumes:
-      - chroma_data:/data
-
 volumes:
   postgres_data:
-  chroma_data:
