@@ -4,8 +4,10 @@ from mcp.server import MCPServer
 from app.database.connection import SessionLocal
 from app.services.llm_service import LLMService
 from app.services.rag_service import RAGService
+from app.services.playwright_service import playwright_service
 
 
+# Initializes the TestPilot AI MCP server and its services.
 mcp = MCPServer("TestPilot AI")
 
 llm_service = LLMService()
@@ -16,8 +18,12 @@ rag_service = RAGService()
 @mcp.tool()
 async def generate_test_cases(requirements: str) -> dict:
     """Generate structured positive, negative and edge test cases."""
+
     if len(requirements.strip()) < 10:
-        return {"status": "error", "message": "Requirements are too short."}
+        return {
+            "status": "error",
+            "message": "Requirements are too short.",
+        }
 
     result = await llm_service.generate_test_cases(requirements)
     return result.model_dump()
@@ -27,10 +33,15 @@ async def generate_test_cases(requirements: str) -> dict:
 @mcp.tool()
 def search_qa_documents(query: str, top_k: int = 5) -> dict:
     """Search uploaded QA documents and return relevant chunks."""
+
     if not query.strip():
-        return {"status": "error", "message": "Query cannot be empty."}
+        return {
+            "status": "error",
+            "message": "Query cannot be empty.",
+        }
 
     db = SessionLocal()
+
     try:
         documents = rag_service.retrieve_context(
             db=db,
@@ -49,18 +60,24 @@ def search_qa_documents(query: str, top_k: int = 5) -> dict:
                 for doc in documents
             ]
         }
+
     finally:
         db.close()
 
 
-# Retrieves full context for a QA question.
+# Retrieves relevant document context for a QA question.
 @mcp.tool()
 def retrieve_document_context(question: str, top_k: int = 5) -> dict:
     """Retrieve relevant document context for a QA question."""
+
     if not question.strip():
-        return {"status": "error", "message": "Question cannot be empty."}
+        return {
+            "status": "error",
+            "message": "Question cannot be empty.",
+        }
 
     db = SessionLocal()
+
     try:
         documents = rag_service.retrieve_context(
             db=db,
@@ -77,41 +94,51 @@ def retrieve_document_context(question: str, top_k: int = 5) -> dict:
                 for doc in documents
             ]
         }
+
     finally:
         db.close()
 
 
-# Executes an approved browser test workflow.
+# Executes an approved browser test through the Playwright service.
 @mcp.tool()
-def execute_playwright_test(test_case: str) -> dict:
-    """Execute an approved Playwright test. Browser integration is Phase 5."""
-    return {
-        "status": "not_implemented",
-        "message": "Playwright execution will be connected in Phase 5.",
-        "test_case": test_case,
-    }
+async def execute_playwright_test(test_case: str) -> dict:
+    """Execute an approved Playwright browser test."""
+
+    if not test_case.strip():
+        return {
+            "status": "error",
+            "message": "Test case cannot be empty.",
+        }
+
+    return await playwright_service.execute_test(test_case)
 
 
-# Captures a browser screenshot.
+# Retrieves screenshot evidence for a browser test execution.
 @mcp.tool()
-def capture_screenshot(test_id: str) -> dict:
-    """Capture a screenshot for a browser test execution."""
-    return {
-        "status": "not_implemented",
-        "message": "Screenshot capture will be connected in Phase 5.",
-        "test_id": test_id,
-    }
+async def capture_screenshot(test_id: str) -> dict:
+    """Retrieve the screenshot captured during test execution."""
+
+    if not test_id.strip():
+        return {
+            "status": "error",
+            "message": "Test ID cannot be empty.",
+        }
+
+    return await playwright_service.capture_screenshot(test_id)
 
 
-# Retrieves browser test execution results.
+# Retrieves the execution result associated with a test ID.
 @mcp.tool()
 def get_test_execution_results(test_id: str) -> dict:
-    """Retrieve execution results for a browser test."""
-    return {
-        "status": "not_implemented",
-        "message": "Execution result storage will be connected in Phase 5.",
-        "test_id": test_id,
-    }
+    """Get browser test execution results."""
+
+    if not test_id.strip():
+        return {
+            "status": "error",
+            "message": "Test ID cannot be empty.",
+        }
+
+    return playwright_service.get_execution_result(test_id)
 
 
 # Creates a structured bug report from observed test failure details.
@@ -125,6 +152,7 @@ def generate_bug_report(
     severity: str = "medium",
 ) -> dict:
     """Generate a structured bug report from test failure details."""
+
     allowed_severities = {"low", "medium", "high", "critical"}
 
     if severity.lower() not in allowed_severities:
@@ -144,6 +172,7 @@ def generate_bug_report(
     }
 
 
+# Starts the MCP server using Streamable HTTP transport.
 if __name__ == "__main__":
     mcp.run(
         transport="streamable-http",
