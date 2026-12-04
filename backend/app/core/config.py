@@ -14,6 +14,7 @@ class Settings(BaseSettings):
 
     GOOGLE_API_KEY: str
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+   
 
     UPLOAD_DIR: str = "storage/uploads"
     ARTIFACT_DIR: str = "storage/artifacts"
