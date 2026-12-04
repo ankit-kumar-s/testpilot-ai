@@ -1,7 +1,12 @@
 
-from langchain_google_genai import ChatGoogleGenerativeAI
+import asyncio
 
+from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import BaseModel
 from app.core.config import settings
+from app.schemas.ai_schemas import TestCaseGenerationResponse
+from unittest.mock import AsyncMock, Mock
+from app.schemas.ai_schemas import TestCaseGenerationResponse
 
 
 class LLMService:
@@ -26,3 +31,60 @@ class LLMService:
             for block in response.content
             if isinstance(block, dict) and block.get("type") == "text"
         )
+
+    
+    # Generates test cases using LangChain's Pydantic structured output.
+    async def generate_test_cases(
+        self, prompt: str
+    ) -> TestCaseGenerationResponse:
+
+        structured_llm = self.llm.with_structured_output(
+            TestCaseGenerationResponse
+        )
+
+        return await structured_llm.ainvoke(prompt)
+
+    
+
+# Verifies that LangChain returns the expected Pydantic structured output.
+def test_generate_test_cases_returns_structured_response():
+    expected_response = TestCaseGenerationResponse(
+        test_cases=[
+            {
+                "title": "Verify valid login",
+                "test_type": "Positive",
+                "preconditions": ["User has a valid account"],
+                "steps": ["Open login page", "Enter valid credentials"],
+                "expected_result": "User logs in successfully",
+            }
+        ]
+    )
+
+    service = LLMService.__new__(LLMService)
+    service.llm = Mock()
+
+    structured_llm = Mock()
+    structured_llm.ainvoke = AsyncMock(return_value=expected_response)
+
+    service.llm.with_structured_output.return_value = structured_llm
+
+    result = asyncio.run(
+        service.generate_test_cases("Generate login test cases")
+    )
+
+    assert isinstance(result, TestCaseGenerationResponse)
+    assert result == expected_response
+
+    service.llm.with_structured_output.assert_called_once_with(
+        TestCaseGenerationResponse
+    )
+
+
+    assert isinstance(result, TestCaseGenerationResponse)
+    assert result == expected_response
+
+    service.llm.with_structured_output.assert_called_once_with(
+        TestCaseGenerationResponse
+    )
+
+

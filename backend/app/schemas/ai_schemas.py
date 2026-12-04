@@ -16,3 +16,27 @@ class ChatResponse(BaseModel):
         ...,
         description="Generated response from the AI model",
     )
+
+
+class GeneratedTestCase(BaseModel):
+    """Defines the structure of one AI-generated test case."""
+
+    title: str = Field(description="Short test case title")
+    test_type: str = Field(
+        description="Positive, Negative, Boundary, or Edge"
+    )
+    preconditions: list[str] = Field(
+        description="Conditions required before execution"
+    )
+    steps: list[str] = Field(
+        description="Ordered steps to execute the test"
+    )
+    expected_result: str = Field(
+        description="Expected application behavior"
+    )
+
+
+class TestCaseGenerationResponse(BaseModel):
+    """Defines the structured response for test case generation."""
+
+    test_cases: list[GeneratedTestCase]
