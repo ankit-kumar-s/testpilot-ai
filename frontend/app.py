@@ -7,6 +7,7 @@ st.set_page_config(
     layout="wide",
 )
 
+#tells Streamlit where the FastAPI application is running.
 API_URL = "http://127.0.0.1:8000"
 
 st.title("TestPilot AI")
@@ -16,6 +17,7 @@ st.success("Dashboard is running.")
 
 st.markdown("### Backend Connection")
 
+#send GET request to the FastAPI backend's health check endpoint to verify the connection and retrieve the backend status and version.
 try:
     response = httpx.get(
         f"{API_URL}/health",

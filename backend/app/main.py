@@ -5,12 +5,19 @@ from sqlalchemy import text
 
 from app.database.connection import get_db
 from app.rag.vector_store import check_vector_extension
+from app.api.v1.routes.ai import router as ai_router
 
 
 app = FastAPI(
     title="TestPilot AI",
     description="AI-powered Quality Engineering Platform",
     version="0.1.0",
+)
+
+app.include_router(
+    ai_router,
+    prefix="/api/v1/ai",
+    tags=["AI"],
 )
 
 
