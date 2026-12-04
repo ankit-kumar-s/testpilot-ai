@@ -9,6 +9,7 @@ dependencies = [
     "langchain>=1.5.2",
     "langchain-google-genai>=4.5.4",
     "langchain-text-splitters>=1.2.0",
+    "mcp>=2,<3",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
