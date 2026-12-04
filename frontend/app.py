@@ -34,20 +34,123 @@ st.set_page_config(
 
 
 # Applies shared styling to maintain a consistent dashboard layout.
+
+# Applies the shared visual theme across the dashboard.
 st.markdown(
     """
     <style>
-        .block-container {
-            padding-top: 1.8rem;
-            padding-bottom: 2rem;
+        :root {
+            --tp-bg: #0b1020;
+            --tp-surface: #141b2d;
+            --tp-border: #27334a;
+            --tp-accent: #7c83ff;
+            --tp-text: #eef2ff;
+            --tp-muted: #9ba8c2;
         }
+
+        .stApp {
+            background: var(--tp-bg);
+            color: var(--tp-text);
+        }
+
+        [data-testid="stHeader"] {
+            background: rgba(11, 16, 32, 0.9);
+        }
+
+        .block-container {
+            max-width: 1500px;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+
         [data-testid="stSidebar"] {
-            border-right: 1px solid rgba(128, 128, 128, 0.2);
+            background: #101729;
+            border-right: 1px solid var(--tp-border);
+        }
+
+        [data-testid="stSidebar"] h1 {
+            color: var(--tp-text);
+            font-weight: 750;
+        }
+
+        [data-testid="stSidebar"] p {
+            color: var(--tp-muted);
+        }
+
+        h1, h2, h3 {
+            color: var(--tp-text);
+            letter-spacing: -0.4px;
+        }
+
+        [data-testid="stMetric"] {
+            background: var(--tp-surface);
+            border: 1px solid var(--tp-border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        [data-testid="stMetricLabel"] {
+            color: var(--tp-muted);
+        }
+
+        [data-testid="stMetricValue"] {
+            color: var(--tp-text);
+            font-weight: 700;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            background: var(--tp-surface);
+            border-color: var(--tp-border);
+            border-radius: 14px;
+        }
+
+        .stButton > button {
+            border-radius: 9px;
+            border: 1px solid var(--tp-accent);
+            font-weight: 650;
+            transition: all 0.2s ease;
+        }
+
+        .stButton > button[kind="primary"] {
+            background: var(--tp-accent);
+            color: white;
+        }
+
+        .stButton > button:hover {
+            border-color: #a5aaff;
+            color: white;
+        }
+
+        [data-testid="stDataFrame"] {
+            border: 1px solid var(--tp-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        [data-testid="stExpander"] {
+            border: 1px solid var(--tp-border);
+            border-radius: 10px;
+        }
+
+        div[data-baseweb="input"],
+        div[data-baseweb="textarea"],
+        div[data-baseweb="select"] {
+            border-radius: 9px;
+        }
+
+        hr {
+            border-color: var(--tp-border);
+        }
+
+        #MainMenu,
+        footer {
+            visibility: hidden;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
 
 
 # Handles backend HTTP requests with consistent error reporting.
@@ -148,6 +251,8 @@ st.title(selected_page)
 
 
 # Displays platform health and available dashboard modules.
+
+# Displays live platform health, document statistics and available modules.
 if selected_page == "Overview":
     st.subheader("Quality Engineering Dashboard")
     st.write(
@@ -155,8 +260,11 @@ if selected_page == "Overview":
         "requirement analysis and browser automation."
     )
 
+    # Retrieves actual backend health information.
     backend_status = "Unavailable"
     backend_version = "N/A"
+    database_status = "Unavailable"
+    vector_status = "Unavailable"
 
     try:
         health = api_request("GET", "/health")
@@ -165,25 +273,104 @@ if selected_page == "Overview":
     except httpx.HTTPError:
         pass
 
-    database_status = "Unavailable"
     try:
         database = api_request("GET", "/health/database")
         database_status = database.get("status", "unknown")
     except httpx.HTTPError:
         pass
 
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Backend Status", backend_status)
-    col2.metric("Application Version", backend_version)
-    col3.metric("Database Status", database_status)
+    try:
+        vector = api_request("GET", "/health/vector")
+        vector_status = vector.get("status", "unknown")
+    except httpx.HTTPError:
+        pass
+
+    # Retrieves actual document and indexed chunk counts.
+    documents = []
+    document_error = None
+
+    try:
+        documents = load_documents()
+    except httpx.HTTPError as error:
+        document_error = str(error)
+
+    total_documents = len(documents)
+    total_chunks = sum(
+        int(document.get("total_chunks", 0) or 0)
+        for document in documents
+    )
+
+    st.caption("LIVE PLATFORM STATUS")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Backend", backend_status.upper())
+    col2.metric("Database", database_status.upper())
+    col3.metric("Documents", total_documents)
+    col4.metric("Indexed Chunks", total_chunks)
+
+    st.caption(
+        f"Application version: {backend_version} "
+        f"| Vector database: {vector_status.upper()}"
+    )
+
+    if document_error:
+        st.warning("Document statistics are currently unavailable.")
 
     st.divider()
+
+    # Presents the existing application modules.
     st.subheader("Platform Modules")
 
-    columns = st.columns(4)
+    module_descriptions = {
+        "AI Test Case Generator":
+            "Generate structured positive, negative and edge test cases.",
+        "RAG Knowledge Assistant":
+            "Ask questions using retrieved requirement document context.",
+        "Document Management":
+            "Upload and manage PDF, TXT and Markdown requirements.",
+        "Playwright Test Execution":
+            "Execute the approved SauceDemo browser workflow.",
+        "MCP Tool Explorer":
+            "Inspect and invoke the seven registered MCP tools.",
+        "Failure Analysis":
+            "Review available browser execution failure evidence.",
+        "Bug Report Generator":
+            "Create structured bug report drafts.",
+    }
+
+    columns = st.columns(3)
+
     for index, page in enumerate(PAGES[1:]):
-        with columns[index % 4]:
-            st.container(border=True).write(f"**{page}**")
+        with columns[index % 3]:
+            with st.container(border=True):
+                st.markdown(f"**{page}**")
+                st.caption(module_descriptions.get(page, ""))
+
+    st.divider()
+
+    # Displays the actual uploaded document inventory.
+    st.subheader("Recent Requirement Documents")
+
+    if documents:
+        st.dataframe(
+            [
+                {
+                    "Document": document.get("filename", "Unknown"),
+                    "Document ID": document.get("document_id", "N/A"),
+                    "Indexed Chunks": document.get("total_chunks", 0),
+                }
+                for document in documents[:5]
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info("No requirement documents have been uploaded yet.")
+
+    if st.button("Refresh Dashboard"):
+        st.rerun()
+
 
 
 # Generates structured test cases from application requirements.
