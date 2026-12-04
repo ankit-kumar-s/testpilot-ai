@@ -12,9 +12,6 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str
 
-    CHROMA_HOST: str = "localhost"
-    CHROMA_PORT: int = 8001
-
     OPENAI_API_KEY: str = ""
 
     UPLOAD_DIR: str = "storage/uploads"

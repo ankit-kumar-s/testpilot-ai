@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.database.connection import get_db
-from app.rag.vector_store import check_chroma_connection
+from app.rag.vector_store import check_vector_extension
+
 
 app = FastAPI(
     title="TestPilot AI",
@@ -40,16 +41,17 @@ def database_health_check(db: Session = Depends(get_db)):
         )
 
 
-@app.get("/health/chroma")
-def chroma_health_check():
-    if check_chroma_connection():
+@app.get("/health/vector")
+def vector_health_check(db: Session = Depends(get_db)):
+    if check_vector_extension(db):
         return {
             "status": "healthy",
-            "database": "ChromaDB",
+            "database": "PostgreSQL",
+            "extension": "pgvector",
             "connection": "successful",
         }
 
     raise HTTPException(
         status_code=503,
-        detail="ChromaDB connection failed",
+        detail="pgvector extension is not enabled",
     )
