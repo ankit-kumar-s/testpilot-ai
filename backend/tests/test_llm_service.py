@@ -1,9 +1,9 @@
-
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
-import pytest
 from unittest.mock import AsyncMock, Mock
+
+import pytest
+
 from app.schemas.ai_schemas import TestCaseGenerationResponse
 from app.services.llm_service import LLMService
 
@@ -92,10 +92,3 @@ def test_generate_test_cases_returns_structured_response():
         TestCaseGenerationResponse
     )
 
-
-    assert isinstance(result, TestCaseGenerationResponse)
-    assert result == expected_response
-
-    service.llm.with_structured_output.assert_called_once_with(
-        TestCaseGenerationResponse
-    )

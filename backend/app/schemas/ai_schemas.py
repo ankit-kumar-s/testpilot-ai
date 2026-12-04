@@ -18,9 +18,8 @@ class ChatResponse(BaseModel):
     )
 
 
+# Defines the structure of one generated test case.
 class GeneratedTestCase(BaseModel):
-    """Defines the structure of one AI-generated test case."""
-
     title: str = Field(description="Short test case title")
     test_type: str = Field(
         description="Positive, Negative, Boundary, or Edge"
@@ -36,18 +35,13 @@ class GeneratedTestCase(BaseModel):
     )
 
 
+# Defines the structured test-case generation response.
 class TestCaseGenerationResponse(BaseModel):
-    """Defines the structured response for test case generation."""
-
     test_cases: list[GeneratedTestCase]
 
-class TestCaseGenerationResponse(BaseModel):
-    """Defines the structured response for test case generation."""
-
-    test_cases: list[GeneratedTestCase]
-
-    # Prevents pytest from treating this Pydantic schema as a test class.
+    # Prevents pytest from collecting this schema as a test class.
     __test__ = False
+
 
 # Validates the user's test-case generation request.
 class TestCaseGenerationRequest(BaseModel):

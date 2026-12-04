@@ -1,14 +1,13 @@
 
-from fastapi import APIRouter, HTTPException
-from app.schemas.ai_schemas import ChatRequest, ChatResponse
-from app.services.llm_service import LLMService
 import logging
+from fastapi import APIRouter, HTTPException
 from app.schemas.ai_schemas import (
     ChatRequest,
     ChatResponse,
     TestCaseGenerationRequest,
     TestCaseGenerationResponse,
 )
+from app.services.llm_service import LLMService
 
 
 # APIRouter helps us organize API endpoints into separate modules.

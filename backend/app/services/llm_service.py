@@ -1,11 +1,6 @@
-
-import asyncio
-
 from langchain_google_genai import ChatGoogleGenerativeAI
-from pydantic import BaseModel
+
 from app.core.config import settings
-from app.schemas.ai_schemas import TestCaseGenerationResponse
-from unittest.mock import AsyncMock, Mock
 from app.schemas.ai_schemas import TestCaseGenerationResponse
 
 
