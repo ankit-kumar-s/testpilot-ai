@@ -6,6 +6,9 @@ from sqlalchemy import text
 from app.database.connection import get_db
 from app.rag.vector_store import check_vector_extension
 from app.api.v1.routes.ai import router as ai_router
+from app.api.v1.routes.documents import router as documents_router
+
+from app.api.v1.routes.rag import router as rag_router
 
 
 app = FastAPI(
@@ -18,6 +21,18 @@ app.include_router(
     ai_router,
     prefix="/api/v1/ai",
     tags=["AI"],
+)
+
+app.include_router(
+    documents_router,
+    prefix="/api/v1/documents",
+    tags=["Documents"],
+)
+
+app.include_router(
+    rag_router,
+    prefix="/api/v1/rag",
+    tags=["RAG"],
 )
 
 
